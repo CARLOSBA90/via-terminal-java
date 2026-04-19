@@ -44,6 +44,13 @@ public class TerminalController {
     @FXML
     private TextArea txtLogs;
 
+    /**
+     * Referencia al Stage que contiene este modal.
+     * Inyectada por {@link MainController} tras crear el Stage para permitir
+     * re-enfoque y detección de estado abierto/cerrado.
+     */
+    private Stage stage;
+
     // ── Lifecycle ─────────────────────────────────────────────────────────
 
     @FXML
@@ -51,6 +58,28 @@ public class TerminalController {
         // El TextArea es siempre no editable — doble seguro además del FXML
         txtLogs.setEditable(false);
         txtLogs.setWrapText(false);
+    }
+
+    // ── Stage management ──────────────────────────────────────────────────
+
+    /**
+     * Almacena la referencia al {@link Stage} de este modal.
+     * Llamado por {@link MainController} justo antes de {@code stage.show()}.
+     *
+     * @param stage El Stage que contiene este modal.
+     */
+    public void setStage(Stage stage) {
+        this.stage = stage;
+    }
+
+    /**
+     * Retorna el {@link Stage} de este modal (puede ser {@code null} si aún
+     * no fue inyectado).
+     *
+     * @return El Stage del modal.
+     */
+    public Stage getStage() {
+        return stage;
     }
 
     // ── API pública (invocada desde MainController) ───────────────────────
