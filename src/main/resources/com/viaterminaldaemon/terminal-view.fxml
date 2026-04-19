@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!--
+  terminal-view.fxml — T-031
+  Modal de logs para una tarea específica.
+
+  · BorderPane raíz con id "modal-terminal"
+  · TOP:    barra de título con nombre de tarea y botón cerrar
+  · CENTER: TextArea read-only con fuente monoespaciada y estética matrix/negro
+  · BOTTOM: barra de acciones con botón "GUARDAR LOG"
+
+  Cargado por MainController vía FXMLLoader en un Stage separado con StageStyle.UNDECORATED
+  o como popup sobre la escena principal.
+-->
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.viaterminaldaemon.controller.TerminalController"
+            fx:id="modalTerminal"
+            id="modal-terminal"
+            stylesheets="@css/main.css"
+            prefWidth="720" prefHeight="480"
+            style="-fx-background-color: #0a0a0a; -fx-border-color: #1a1a1a; -fx-border-width: 1;">
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         TOP — Barra de título del modal
+         ══════════════════════════════════════════════════════════════════ -->
+    <top>
+        <HBox id="terminal-title-bar" alignment="CENTER_LEFT" spacing="12">
+            <!-- Dot indicador de estado -->
+            <Label fx:id="lblTerminalStateDot" id="terminal-state-dot" text="■" />
+            <!-- Nombre de la tarea -->
+            <Label fx:id="lblTerminalTitle" id="terminal-title" text="TERMINAL" />
+            <Region HBox.hgrow="ALWAYS" />
+            <!-- Botón cerrar modal -->
+            <Button fx:id="btnCloseTerminal" id="btn-close-terminal" text="✕"
+                    onAction="#onCloseClicked" />
+        </HBox>
+    </top>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         CENTER — Área de logs (read-only, estética matrix)
+         ══════════════════════════════════════════════════════════════════ -->
+    <center>
+        <TextArea fx:id="txtLogs" id="txt-logs"
+                  editable="false"
+                  wrapText="false"
+                  style="-fx-background-color: transparent;" />
+    </center>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         BOTTOM — Barra de acciones del modal
+         ══════════════════════════════════════════════════════════════════ -->
+    <bottom>
+        <HBox id="terminal-action-bar" alignment="CENTER_RIGHT" spacing="8">
+            <Button fx:id="btnClearLogs" id="btn-clear-logs" text="LIMPIAR"
+                    onAction="#onClearLogsClicked" />
+            <Button fx:id="btnSaveLog" id="btn-save-log" text="💾  GUARDAR"
+                    onAction="#onSaveLogClicked" />
+        </HBox>
+    </bottom>
+
+</BorderPane>

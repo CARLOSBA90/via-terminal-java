@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<!--
+  main-view.fxml — T-030
+  Layout principal ViaTerminal (SpaceX Design System).
+
+  Estructura:
+    TOP    → Config bar: working directory + botón CAMBIAR
+    CENTER → VBox con:
+               · Encabezado de sección "TAREAS"
+               · tasks-container (VBox) — filas de tarea inyectadas dinámicamente por MainController
+
+  NOTA: Sin log area fija (T-030c). Los logs se muestran en terminal-view.fxml (modal).
+-->
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.viaterminaldaemon.controller.MainController"
+            stylesheets="@css/main.css"
+            style="-fx-background-color: #000000;">
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         TOP — Config Bar: working directory
+         ══════════════════════════════════════════════════════════════════ -->
+    <top>
+        <HBox id="config-bar" alignment="CENTER_LEFT" spacing="12">
+            <!-- Ícono carpeta -->
+            <Label text="📁" style="-fx-text-fill: #505050; -fx-font-size: 16;" />
+            <!-- Path del directorio de trabajo -->
+            <Label fx:id="lblWorkingDir" id="lbl-working-dir" text="—" />
+            <!-- Spacer empuja el botón a la derecha -->
+            <Region HBox.hgrow="ALWAYS" />
+            <!-- Botón para cambiar directorio -->
+            <Button fx:id="btnChangeDir" id="btn-change-dir" text="CAMBIAR"
+                    onAction="#onChangeDirClicked" />
+        </HBox>
+    </top>
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         CENTER — Dynamic tasks area
+         ══════════════════════════════════════════════════════════════════ -->
+    <center>
+        <VBox style="-fx-background-color: #000000;">
+
+            <!-- ── Encabezado sección ── -->
+            <HBox id="section-header" alignment="CENTER_LEFT" style="-fx-padding: 20 24 12 24;">
+                <Label id="lbl-section-title" text="TAREAS" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblTaskCount" id="lbl-task-count" text="0 tareas" />
+            </HBox>
+
+            <!-- ── Separador ── -->
+            <Separator style="-fx-background-color: #1a1a1a;" />
+
+            <!-- ── Contenedor dinámico de filas de tarea ──
+                 MainController inyectará HBox rows aquí via tasks-container.getChildren().add() -->
+            <VBox fx:id="tasksContainer" id="tasks-container" spacing="1" VBox.vgrow="ALWAYS">
+                <!-- Filas generadas dinámicamente desde MainController -->
+            </VBox>
+
+        </VBox>
+    </center>
+
+</BorderPane>

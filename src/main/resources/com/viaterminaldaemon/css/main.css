@@ -1,0 +1,426 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   main.css — ViaTerminal SpaceX Design System
+   T-032: Estética futurista, dark, minimalista
+   ═══════════════════════════════════════════════════════════════════════════
+
+   Tokens:
+     --bg-void       #000000   Fondo negro absoluto
+     --bg-surface    #0a0a0a   Superficies de paneles
+     --bg-overlay    #111111   Cards, log area
+     --bg-line       #1a1a1a   Separadores y borders
+     --bg-hover      #1f1f1f   Estado hover sutil
+
+     --text-primary  #ffffff   Blanco puro — títulos y datos clave
+     --text-secondary #a0a0a0  Gris claro — labels secundarios
+     --text-muted    #505050   Gris oscuro — placeholders, disabled
+
+     --color-play    #00e676   Verde neón eléctrico
+     --color-stop    #ff1744   Rojo Material A400
+     --state-running #00b0ff   Azul eléctrico — en movimiento
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ──────────────────────────────────────────────────────────────────────────
+   T-032a — ROOT: fondo negro absoluto, tipografía base Inter
+   ────────────────────────────────────────────────────────────────────────── */
+.root {
+    -fx-background-color: #000000;
+    -fx-font-family: 'Inter', 'Segoe UI', 'Helvetica Neue', sans-serif;
+    -fx-font-size: 14px;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   CONFIG BAR (HBox top)
+   ────────────────────────────────────────────────────────────────────────── */
+#config-bar {
+    -fx-background-color: #0a0a0a;
+    -fx-border-color: #1a1a1a;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 24 0 24;
+    -fx-min-height: 42;
+    -fx-pref-height: 42;
+}
+
+#lbl-working-dir {
+    -fx-font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    -fx-font-size: 13px;
+    -fx-text-fill: #a0a0a0;
+}
+
+#btn-change-dir {
+    -fx-background-color: transparent;
+    -fx-text-fill: #a0a0a0;
+    -fx-border-color: #1a1a1a;
+    -fx-border-width: 1;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
+    -fx-font-family: 'Inter', sans-serif;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 10 4 10;
+    -fx-cursor: hand;
+}
+
+#btn-change-dir:hover {
+    -fx-border-color: #ffffff;
+    -fx-text-fill: #ffffff;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   SECTION HEADER
+   ────────────────────────────────────────────────────────────────────────── */
+#section-header {
+    -fx-background-color: #000000;
+}
+
+#lbl-section-title {
+    -fx-font-family: 'Rajdhani', 'Barlow Condensed', 'Impact', sans-serif;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #505050;
+    /* Uppercase tracking — simulado con spacing */
+}
+
+#lbl-task-count {
+    -fx-font-family: 'JetBrains Mono', 'Consolas', monospace;
+    -fx-font-size: 11px;
+    -fx-text-fill: #505050;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   TASKS CONTAINER
+   ────────────────────────────────────────────────────────────────────────── */
+#tasks-container {
+    -fx-background-color: #000000;
+    -fx-padding: 8 0 8 0;
+}
+
+/* ── Fila de tarea (generada dinámicamente en Java)
+   Clase: .task-row ── */
+.task-row {
+    -fx-background-color: #000000;
+    -fx-border-color: #1a1a1a;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 14 24 14 24;
+    -fx-min-height: 60;
+}
+
+.task-row:hover {
+    -fx-background-color: #0d0d0d;
+}
+
+/* ── Label nombre de tarea ── */
+.task-name {
+    -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   STATUS BADGE — T-032 (estética aeroespacial)
+   ────────────────────────────────────────────────────────────────────────── */
+.status-badge {
+    -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #505050;
+    -fx-background-color: transparent;
+    -fx-border-color: #505050;
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 3 10 3 10;
+}
+
+.status-badge-idle {
+    -fx-text-fill: #505050;
+    -fx-border-color: #505050;
+}
+
+.status-badge-running {
+    -fx-text-fill: #00b0ff;
+    -fx-border-color: #00b0ff;
+}
+
+.status-badge-done {
+    -fx-text-fill: #00e676;
+    -fx-border-color: #00e676;
+}
+
+.status-badge-error {
+    -fx-text-fill: #ff1744;
+    -fx-border-color: #ff1744;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   T-032b — BOTÓN PLAY: verde neón eléctrico
+   ────────────────────────────────────────────────────────────────────────── */
+.btn-play {
+    -fx-background-color: #00e676;
+    -fx-text-fill: #000000;
+    -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 2;
+    -fx-border-color: #00e676;
+    -fx-border-width: 2;
+    -fx-border-radius: 2;
+    -fx-pref-width: 90px;
+    -fx-pref-height: 38px;
+    -fx-cursor: hand;
+    /* Glow idle siempre visible */
+    -fx-effect: dropshadow(gaussian, rgba(0, 230, 118, 0.2), 16, 0, 0, 0);
+}
+
+.btn-play:hover {
+    -fx-background-color: #69ff94;
+    -fx-border-color: #69ff94;
+    -fx-text-fill: #000000;
+    -fx-effect: dropshadow(gaussian, rgba(0, 230, 118, 0.55), 32, 0, 0, 0);
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+    -fx-translate-y: -1;
+}
+
+.btn-play:pressed {
+    -fx-scale-x: 0.97;
+    -fx-scale-y: 0.97;
+    -fx-translate-y: 0;
+}
+
+.btn-play:disabled {
+    -fx-opacity: 0.3;
+    -fx-cursor: default;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   T-032b — BOTÓN STOP: rojo de alerta
+   ────────────────────────────────────────────────────────────────────────── */
+.btn-stop {
+    -fx-background-color: #ff1744;
+    -fx-text-fill: #ffffff;
+    -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 2;
+    -fx-border-color: #ff1744;
+    -fx-border-width: 2;
+    -fx-border-radius: 2;
+    -fx-pref-width: 90px;
+    -fx-pref-height: 38px;
+    -fx-cursor: hand;
+    /* Glow idle siempre visible */
+    -fx-effect: dropshadow(gaussian, rgba(255, 23, 68, 0.2), 16, 0, 0, 0);
+}
+
+.btn-stop:hover {
+    -fx-background-color: #ff616f;
+    -fx-border-color: #ff616f;
+    -fx-effect: dropshadow(gaussian, rgba(255, 23, 68, 0.55), 32, 0, 0, 0);
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+    -fx-translate-y: -1;
+}
+
+.btn-stop:pressed {
+    -fx-scale-x: 0.97;
+    -fx-scale-y: 0.97;
+    -fx-translate-y: 0;
+}
+
+.btn-stop:disabled {
+    -fx-opacity: 0.3;
+    -fx-cursor: default;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   T-032c — BOTONES ICONO: outline fino, 38x38, hover invierte contraste
+   ────────────────────────────────────────────────────────────────────────── */
+.btn-icon {
+    -fx-background-color: transparent;
+    -fx-text-fill: #a0a0a0;
+    -fx-border-color: #333333;
+    -fx-border-width: 1;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
+    -fx-pref-width: 38px;
+    -fx-pref-height: 38px;
+    -fx-min-width: 38px;
+    -fx-min-height: 38px;
+    -fx-max-width: 38px;
+    -fx-max-height: 38px;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+
+.btn-icon:hover {
+    -fx-background-color: #333333;
+    -fx-text-fill: #ffffff;
+    -fx-border-color: #555555;
+}
+
+.btn-icon:pressed {
+    -fx-background-color: #444444;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   MODAL TERMINAL — T-031 / T-032d
+   ────────────────────────────────────────────────────────────────────────── */
+#modal-terminal {
+    -fx-background-color: #0a0a0a;
+    -fx-border-color: #1a1a1a;
+    -fx-border-width: 1;
+}
+
+#terminal-title-bar {
+    -fx-background-color: #0d0d0d;
+    -fx-border-color: #1a1a1a;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 16 0 16;
+    -fx-min-height: 42;
+    -fx-pref-height: 42;
+}
+
+#terminal-title {
+    -fx-font-family: 'Rajdhani', sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #a0a0a0;
+}
+
+#terminal-state-dot {
+    -fx-font-size: 8px;
+    -fx-text-fill: #505050;
+}
+
+#btn-close-terminal {
+    -fx-background-color: transparent;
+    -fx-text-fill: #505050;
+    -fx-border-color: transparent;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+    -fx-pref-width: 28;
+    -fx-pref-height: 28;
+}
+
+#btn-close-terminal:hover {
+    -fx-background-color: #ff1744;
+    -fx-text-fill: #ffffff;
+    -fx-background-radius: 2;
+}
+
+/* ── T-032d — TextArea terminal: transparente, matriz, mono
+   Eliminar fondo blanco nativo de JavaFX TextArea ── */
+#txt-logs {
+    -fx-background-color: transparent, transparent, transparent, transparent;
+    -fx-control-inner-background: #0a0a0a;
+    -fx-text-fill: #e0e0e0;
+    -fx-font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    -fx-font-size: 12px;
+    -fx-highlight-fill: #1a1a1a;
+    -fx-highlight-text-fill: #ffffff;
+    -fx-padding: 12 16 12 16;
+}
+
+/* Eliminar el borde blanco del scroll pane interior */
+#txt-logs .scroll-pane {
+    -fx-background-color: transparent;
+}
+
+#txt-logs .scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+#txt-logs .scroll-pane > .scroll-bar:vertical {
+    -fx-background-color: #0a0a0a;
+}
+
+#txt-logs .scroll-pane > .scroll-bar:vertical .thumb {
+    -fx-background-color: #333333;
+    -fx-background-radius: 0;
+}
+
+#txt-logs .scroll-pane > .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #555555;
+}
+
+/* Action bar inferior del modal */
+#terminal-action-bar {
+    -fx-background-color: #0d0d0d;
+    -fx-border-color: #1a1a1a;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 8 16 8 16;
+}
+
+#btn-clear-logs {
+    -fx-background-color: transparent;
+    -fx-text-fill: #505050;
+    -fx-border-color: transparent;
+    -fx-font-size: 11px;
+    -fx-cursor: hand;
+    -fx-padding: 4 8 4 8;
+}
+
+#btn-clear-logs:hover {
+    -fx-text-fill: #ffffff;
+}
+
+#btn-save-log {
+    -fx-background-color: transparent;
+    -fx-text-fill: #a0a0a0;
+    -fx-border-color: #333333;
+    -fx-border-width: 1;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-padding: 4 12 4 12;
+}
+
+#btn-save-log:hover {
+    -fx-border-color: #ffffff;
+    -fx-text-fill: #ffffff;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   SEPARATOR
+   ────────────────────────────────────────────────────────────────────────── */
+.separator {
+    -fx-background-color: #1a1a1a;
+}
+
+.separator .line {
+    -fx-border-color: #1a1a1a;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   SCROLL BAR GLOBAL (panels)
+   ────────────────────────────────────────────────────────────────────────── */
+.scroll-bar {
+    -fx-background-color: #0a0a0a;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #333333;
+    -fx-background-radius: 0;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #555555;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: #0a0a0a;
+    -fx-padding: 2;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-background-color: #333333;
+    -fx-shape: " ";
+    -fx-padding: 0;
+}

@@ -9,6 +9,9 @@ module com.viaterminaldaemon {
     // Abrimos modelos a Jackson (reflexión para mapeo JSON ↔ Records)
     opens com.viaterminaldaemon.model to com.fasterxml.jackson.databind;
 
+    // Abrimos controller a FXML (inyección @FXML — L-004)
+    opens com.viaterminaldaemon.controller to javafx.fxml;
+
     // Abrimos servicio a Jackson (escritura del JSON por defecto)
     opens com.viaterminaldaemon.service to com.fasterxml.jackson.databind;
 
