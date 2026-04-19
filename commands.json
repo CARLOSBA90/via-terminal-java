@@ -1,0 +1,16 @@
+{
+  "workingDirectory": ".",
+  "tasks": [
+    {
+      "id": "ejemplo_play",
+      "name": "Ejemplo — Ver Entorno",
+      "play": [
+        { "label": "Ver directorio actual", "command": "dir" },
+        { "label": "Ver fecha del sistema", "command": "echo Fecha actual: && date /t" }
+      ],
+      "stop": [
+        { "label": "Echo de cierre", "command": "echo Detenido." }
+      ]
+    }
+  ]
+}
