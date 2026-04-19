@@ -1,362 +1,525 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   main.css — ViaTerminal SpaceX Design System
-   T-032: Estética futurista, dark, minimalista
-   ═══════════════════════════════════════════════════════════════════════════
-
-   Tokens:
-     --bg-void       #000000   Fondo negro absoluto
-     --bg-surface    #0a0a0a   Superficies de paneles
-     --bg-overlay    #111111   Cards, log area
-     --bg-line       #1a1a1a   Separadores y borders
-     --bg-hover      #1f1f1f   Estado hover sutil
-
-     --text-primary  #ffffff   Blanco puro — títulos y datos clave
-     --text-secondary #a0a0a0  Gris claro — labels secundarios
-     --text-muted    #505050   Gris oscuro — placeholders, disabled
-
-     --color-play    #00e676   Verde neón eléctrico
-     --color-stop    #ff1744   Rojo Material A400
-     --state-running #00b0ff   Azul eléctrico — en movimiento
+   main.css — Slate Gray Design System
+   Tema grisado (dark/light gris), profesional.
+   - TextAreas en "oscuro claro"
+   - Barras de navegación remarcadas acorde al proyecto
+   - Scrollbars llamativas para que sean notorias
+   - Sin efectos de agrandamiento/desplazamiento en los botones
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ──────────────────────────────────────────────────────────────────────────
-   T-032a — ROOT: fondo negro absoluto, tipografía base Inter
+   ROOT & GENERAL
    ────────────────────────────────────────────────────────────────────────── */
 .root {
-    -fx-background-color: #000000;
+    -fx-background-color: #25262c;
     -fx-font-family: 'Inter', 'Segoe UI', 'Helvetica Neue', sans-serif;
     -fx-font-size: 14px;
 }
 
+.separator {
+    -fx-background-color: #3f424e;
+}
+
+.separator .line {
+    -fx-border-color: #3f424e;
+    -fx-border-width: 1 0 0 0;
+}
+
 /* ──────────────────────────────────────────────────────────────────────────
-   CONFIG BAR (HBox top)
+   MAIN TITLE BAR (Window actions)
    ────────────────────────────────────────────────────────────────────────── */
+#main-title-bar {
+    -fx-background-color: #1a1b20;
+    -fx-min-height: 32;
+    -fx-pref-height: 32;
+}
+
+#main-title-bar .title-text {
+    -fx-text-fill: #aeb4c0;
+    -fx-font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 0 16;
+}
+
+#btn-win-min, #btn-win-close {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8b92a5;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+    -fx-pref-width: 46;
+    -fx-pref-height: 32;
+    -fx-border-color: transparent;
+    -fx-background-radius: 0;
+}
+
+#btn-win-min:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-text-fill: #ffffff;
+}
+
+#btn-win-close:hover {
+    -fx-background-color: #e53e3e;
+    -fx-text-fill: #ffffff;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   NAVBARS / BARS
+   ────────────────────────────────────────────────────────────────────────── */
+#config-bar, 
+#terminal-title-bar, 
+#editor-title-bar, 
+#terminal-action-bar, 
+#editor-action-bar {
+    -fx-background-color: #1a1b20;
+}
+
 #config-bar {
-    -fx-background-color: #0a0a0a;
-    -fx-border-color: #1a1a1a;
+    -fx-border-color: #3f424e;
     -fx-border-width: 0 0 1 0;
     -fx-padding: 0 24 0 24;
-    -fx-min-height: 42;
-    -fx-pref-height: 42;
+    -fx-min-height: 48;
+    -fx-pref-height: 48;
 }
 
 #lbl-working-dir {
     -fx-font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
     -fx-font-size: 13px;
-    -fx-text-fill: #a0a0a0;
+    -fx-text-fill: #aeb4c0;
 }
 
 #btn-change-dir {
     -fx-background-color: transparent;
-    -fx-text-fill: #a0a0a0;
-    -fx-border-color: #1a1a1a;
+    -fx-text-fill: #6ea4e8;
+    -fx-border-color: #3f424e;
     -fx-border-width: 1;
-    -fx-border-radius: 2;
-    -fx-background-radius: 2;
-    -fx-font-family: 'Inter', sans-serif;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
-    -fx-padding: 4 10 4 10;
+    -fx-padding: 5 12 5 12;
     -fx-cursor: hand;
 }
 
 #btn-change-dir:hover {
-    -fx-border-color: #ffffff;
-    -fx-text-fill: #ffffff;
+    -fx-background-color: rgba(110, 164, 232, 0.15);
+    -fx-border-color: #6ea4e8;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
    SECTION HEADER
    ────────────────────────────────────────────────────────────────────────── */
-#section-header {
-    -fx-background-color: #000000;
-}
-
 #lbl-section-title {
     -fx-font-family: 'Rajdhani', 'Barlow Condensed', 'Impact', sans-serif;
-    -fx-font-size: 12px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #505050;
-    /* Uppercase tracking — simulado con spacing */
+    -fx-text-fill: #6ea4e8;
 }
 
 #lbl-task-count {
     -fx-font-family: 'JetBrains Mono', 'Consolas', monospace;
-    -fx-font-size: 11px;
-    -fx-text-fill: #505050;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #aeb4c0;
+    -fx-padding: 0 16 0 0;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   TASKS CONTAINER
+   TASKS CONTAINER & ROWS
    ────────────────────────────────────────────────────────────────────────── */
 #tasks-container {
-    -fx-background-color: #000000;
-    -fx-padding: 8 0 8 0;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
 }
 
-/* ── Fila de tarea (generada dinámicamente en Java)
-   Clase: .task-row ── */
 .task-row {
-    -fx-background-color: #000000;
-    -fx-border-color: #1a1a1a;
+    -fx-background-color: transparent;
+    -fx-border-color: #3f424e;
     -fx-border-width: 0 0 1 0;
-    -fx-padding: 14 24 14 24;
-    -fx-min-height: 60;
+    -fx-padding: 14 20 14 20;
+    -fx-min-height: 56;
 }
 
 .task-row:hover {
-    -fx-background-color: #0d0d0d;
+    -fx-background-color: rgba(255, 255, 255, 0.04);
 }
 
-/* ── Label nombre de tarea ── */
 .task-name {
     -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
     -fx-font-size: 16px;
     -fx-font-weight: bold;
-    -fx-text-fill: #ffffff;
+    -fx-text-fill: #e2e4ed;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   STATUS BADGE — T-032 (estética aeroespacial)
+   STATUS BADGE
    ────────────────────────────────────────────────────────────────────────── */
 .status-badge {
     -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
-    -fx-text-fill: #505050;
     -fx-background-color: transparent;
-    -fx-border-color: #505050;
-    -fx-border-width: 1;
-    -fx-border-radius: 0;
-    -fx-background-radius: 0;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
     -fx-padding: 3 10 3 10;
 }
 
 .status-badge-idle {
-    -fx-text-fill: #505050;
-    -fx-border-color: #505050;
+    -fx-text-fill: #8b92a5;
+    -fx-border-color: #8b92a5;
 }
 
 .status-badge-running {
-    -fx-text-fill: #00b0ff;
-    -fx-border-color: #00b0ff;
+    -fx-text-fill: #6ea4e8;
+    -fx-border-color: #6ea4e8;
+    -fx-background-color: rgba(110, 164, 232, 0.1);
 }
 
 .status-badge-done {
-    -fx-text-fill: #00e676;
-    -fx-border-color: #00e676;
+    -fx-text-fill: #48bb78;
+    -fx-border-color: #48bb78;
+    -fx-background-color: rgba(72, 187, 120, 0.1);
 }
 
 .status-badge-error {
-    -fx-text-fill: #ff1744;
-    -fx-border-color: #ff1744;
+    -fx-text-fill: #f56565;
+    -fx-border-color: #f56565;
+    -fx-background-color: rgba(245, 101, 101, 0.1);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   T-032b — BOTÓN PLAY: verde neón eléctrico
+   BOTÓN PLAY
    ────────────────────────────────────────────────────────────────────────── */
 .btn-play {
-    -fx-background-color: #00e676;
-    -fx-text-fill: #000000;
-    -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-background-radius: 2;
-    -fx-border-color: #00e676;
-    -fx-border-width: 2;
-    -fx-border-radius: 2;
-    -fx-pref-width: 90px;
-    -fx-pref-height: 38px;
-    -fx-cursor: hand;
-    /* Glow idle siempre visible */
-    -fx-effect: dropshadow(gaussian, rgba(0, 230, 118, 0.2), 16, 0, 0, 0);
-}
-
-.btn-play:hover {
-    -fx-background-color: #69ff94;
-    -fx-border-color: #69ff94;
-    -fx-text-fill: #000000;
-    -fx-effect: dropshadow(gaussian, rgba(0, 230, 118, 0.55), 32, 0, 0, 0);
-    -fx-scale-x: 1.02;
-    -fx-scale-y: 1.02;
-    -fx-translate-y: -1;
-}
-
-.btn-play:pressed {
-    -fx-scale-x: 0.97;
-    -fx-scale-y: 0.97;
-    -fx-translate-y: 0;
-}
-
-.btn-play:disabled {
-    -fx-opacity: 0.3;
-    -fx-cursor: default;
-}
-
-/* ──────────────────────────────────────────────────────────────────────────
-   T-032b — BOTÓN STOP: rojo de alerta
-   ────────────────────────────────────────────────────────────────────────── */
-.btn-stop {
-    -fx-background-color: #ff1744;
+    -fx-background-color: #4a8bcf;
     -fx-text-fill: #ffffff;
     -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-background-radius: 2;
-    -fx-border-color: #ff1744;
-    -fx-border-width: 2;
-    -fx-border-radius: 2;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
     -fx-pref-width: 90px;
     -fx-pref-height: 38px;
     -fx-cursor: hand;
-    /* Glow idle siempre visible */
-    -fx-effect: dropshadow(gaussian, rgba(255, 23, 68, 0.2), 16, 0, 0, 0);
 }
 
-.btn-stop:hover {
-    -fx-background-color: #ff616f;
-    -fx-border-color: #ff616f;
-    -fx-effect: dropshadow(gaussian, rgba(255, 23, 68, 0.55), 32, 0, 0, 0);
-    -fx-scale-x: 1.02;
-    -fx-scale-y: 1.02;
-    -fx-translate-y: -1;
+.btn-play:hover {
+    -fx-background-color: #5b9ddf;
 }
 
-.btn-stop:pressed {
-    -fx-scale-x: 0.97;
-    -fx-scale-y: 0.97;
-    -fx-translate-y: 0;
+.btn-play:pressed {
+    -fx-background-color: #3b7abb;
 }
 
-.btn-stop:disabled {
-    -fx-opacity: 0.3;
+.btn-play:disabled {
+    -fx-opacity: 0.4;
     -fx-cursor: default;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   T-032c — BOTONES ICONO: outline fino, 38x38, hover invierte contraste
+   BOTÓN STOP
+   ────────────────────────────────────────────────────────────────────────── */
+.btn-stop {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e53e3e;
+    -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 4;
+    -fx-border-color: #e53e3e;
+    -fx-border-width: 2;
+    -fx-border-radius: 4;
+    -fx-pref-width: 90px;
+    -fx-pref-height: 38px;
+    -fx-cursor: hand;
+}
+
+.btn-stop:hover {
+    -fx-background-color: #e53e3e;
+    -fx-text-fill: #ffffff;
+}
+
+.btn-stop:pressed {
+    -fx-background-color: #c53030;
+    -fx-border-color: #c53030;
+}
+
+.btn-stop:disabled {
+    -fx-opacity: 0.4;
+    -fx-cursor: default;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   BOTONES ICONO
    ────────────────────────────────────────────────────────────────────────── */
 .btn-icon {
-    -fx-background-color: transparent;
-    -fx-text-fill: #a0a0a0;
-    -fx-border-color: #333333;
+    -fx-background-color: #2f3139;
+    -fx-text-fill: #aeb4c0;
+    -fx-border-color: #3f424e;
     -fx-border-width: 1;
-    -fx-border-radius: 2;
-    -fx-background-radius: 2;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
     -fx-pref-width: 38px;
     -fx-pref-height: 38px;
-    -fx-min-width: 38px;
-    -fx-min-height: 38px;
-    -fx-max-width: 38px;
-    -fx-max-height: 38px;
     -fx-font-size: 14px;
     -fx-cursor: hand;
     -fx-alignment: center;
 }
 
 .btn-icon:hover {
-    -fx-background-color: #333333;
+    -fx-background-color: #3f424e;
     -fx-text-fill: #ffffff;
-    -fx-border-color: #555555;
 }
 
 .btn-icon:pressed {
-    -fx-background-color: #444444;
+    -fx-background-color: #1a1b20;
+}
+
+.btn-icon-danger {
+    -fx-text-fill: #e53e3e;
+}
+
+.btn-icon-danger:hover {
+    -fx-background-color: rgba(229, 62, 62, 0.15);
+    -fx-border-color: #e53e3e;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   MODAL TERMINAL — T-031 / T-032d
+   BOTÓN NUEVA TAREA
    ────────────────────────────────────────────────────────────────────────── */
-#modal-terminal {
-    -fx-background-color: #0a0a0a;
-    -fx-border-color: #1a1a1a;
+#btn-new-task {
+    -fx-background-color: transparent;
+    -fx-text-fill: #6ea4e8;
+    -fx-border-color: #6ea4e8;
     -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-margin: 0 0 0 12;
 }
 
+#btn-new-task:hover {
+    -fx-background-color: rgba(110, 164, 232, 0.15);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   MODAL EDITOR DE COMANDOS
+   ────────────────────────────────────────────────────────────────────────── */
+#editor-modal {
+    -fx-background-color: #25262c;
+}
+
+#editor-title-bar {
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 16 0 20;
+    -fx-min-height: 48;
+    -fx-pref-height: 48;
+}
+
+#editor-title {
+    -fx-font-family: 'Rajdhani', 'Barlow Condensed', sans-serif;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e2e4ed;
+}
+
+#btn-close-editor {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8b92a5;
+    -fx-border-color: transparent;
+    -fx-font-size: 13px;
+    -fx-cursor: hand;
+    -fx-pref-width: 28;
+    -fx-pref-height: 28;
+}
+
+#btn-close-editor:hover {
+    -fx-background-color: #e53e3e;
+    -fx-text-fill: #ffffff;
+    -fx-background-radius: 4;
+}
+
+#editor-form {
+    -fx-background-color: #25262c;
+}
+
+.editor-field-label {
+    -fx-font-family: 'Rajdhani', sans-serif;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #8b92a5;
+}
+
+.editor-section-label {
+    -fx-font-family: 'Rajdhani', sans-serif;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #aeb4c0;
+}
+
+.editor-field-hint {
+    -fx-font-size: 10px;
+    -fx-text-fill: #8b92a5;
+}
+
+/* ── TEXTAREAS (Oscuro Claro) y TEXTFIELDS ── */
+.editor-field {
+    -fx-background-color: #383a45; /* Oscuro claro */
+    -fx-border-color: #4a4d5c;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-text-fill: #e2e4ed;
+    -fx-prompt-text-fill: #72788e;
+    -fx-font-family: 'JetBrains Mono', 'Consolas', monospace;
+    -fx-font-size: 13px;
+}
+
+/* Ajustes especiales para que la TextArea mantenga el mismo fondo */
+.editor-field .content {
+    -fx-background-color: #383a45;
+}
+.editor-field .viewport {
+    -fx-background-color: transparent;
+}
+
+.editor-field:focused {
+    -fx-border-color: #6ea4e8;
+}
+
+.cmd-row {
+    -fx-padding: 4 0 4 0;
+}
+
+.btn-add-cmd {
+    -fx-background-color: transparent;
+    -fx-text-fill: #6ea4e8;
+    -fx-border-color: #3f424e;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-padding: 4 10 4 10;
+}
+
+.btn-add-cmd:hover {
+    -fx-border-color: #6ea4e8;
+    -fx-background-color: rgba(110, 164, 232, 0.1);
+}
+
+.btn-cmd-delete {
+    -fx-background-color: transparent;
+    -fx-text-fill: #8b92a5;
+    -fx-border-color: transparent;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+    -fx-background-radius: 4;
+}
+
+.btn-cmd-delete:hover {
+    -fx-text-fill: #e53e3e;
+    -fx-background-color: rgba(229, 62, 62, 0.15);
+}
+
+#editor-action-bar {
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 12 20 12 20;
+}
+
+#btn-editor-cancel {
+    -fx-background-color: transparent;
+    -fx-text-fill: #aeb4c0;
+    -fx-border-color: #3f424e;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-padding: 8 16 8 16;
+}
+
+#btn-editor-cancel:hover {
+    -fx-border-color: #aeb4c0;
+    -fx-text-fill: #ffffff;
+}
+
+#btn-editor-save {
+    -fx-background-color: #4a8bcf;
+    -fx-text-fill: #ffffff;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+    -fx-padding: 8 20 8 20;
+}
+
+#btn-editor-save:hover {
+    -fx-background-color: #5b9ddf;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   MODAL TERMINAL (Logs)
+   ────────────────────────────────────────────────────────────────────────── */
 #terminal-title-bar {
-    -fx-background-color: #0d0d0d;
-    -fx-border-color: #1a1a1a;
     -fx-border-width: 0 0 1 0;
     -fx-padding: 0 16 0 16;
     -fx-min-height: 42;
-    -fx-pref-height: 42;
 }
 
 #terminal-title {
     -fx-font-family: 'Rajdhani', sans-serif;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: #a0a0a0;
+    -fx-text-fill: #aeb4c0;
 }
 
 #terminal-state-dot {
     -fx-font-size: 8px;
-    -fx-text-fill: #505050;
+    -fx-text-fill: #8b92a5;
 }
 
 #btn-close-terminal {
     -fx-background-color: transparent;
-    -fx-text-fill: #505050;
-    -fx-border-color: transparent;
+    -fx-text-fill: #8b92a5;
     -fx-font-size: 14px;
     -fx-cursor: hand;
-    -fx-pref-width: 28;
-    -fx-pref-height: 28;
 }
 
 #btn-close-terminal:hover {
-    -fx-background-color: #ff1744;
+    -fx-background-color: #e53e3e;
     -fx-text-fill: #ffffff;
-    -fx-background-radius: 2;
+    -fx-background-radius: 4;
 }
 
-/* ── T-032d — TextArea terminal: transparente, matriz, mono
-   Eliminar fondo blanco nativo de JavaFX TextArea ── */
 #txt-logs {
     -fx-background-color: transparent, transparent, transparent, transparent;
-    -fx-control-inner-background: #0a0a0a;
-    -fx-text-fill: #e0e0e0;
-    -fx-font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+    -fx-control-inner-background: #15161a;
+    -fx-text-fill: #d5d8e0;
+    -fx-font-family: 'JetBrains Mono', 'Consolas', monospace;
     -fx-font-size: 12px;
-    -fx-highlight-fill: #1a1a1a;
-    -fx-highlight-text-fill: #ffffff;
     -fx-padding: 12 16 12 16;
 }
 
-/* Eliminar el borde blanco del scroll pane interior */
 #txt-logs .scroll-pane {
     -fx-background-color: transparent;
 }
-
-#txt-logs .scroll-pane .viewport {
+#txt-logs .viewport {
     -fx-background-color: transparent;
 }
 
-#txt-logs .scroll-pane > .scroll-bar:vertical {
-    -fx-background-color: #0a0a0a;
-}
-
-#txt-logs .scroll-pane > .scroll-bar:vertical .thumb {
-    -fx-background-color: #333333;
-    -fx-background-radius: 0;
-}
-
-#txt-logs .scroll-pane > .scroll-bar:vertical .thumb:hover {
-    -fx-background-color: #555555;
-}
-
-/* Action bar inferior del modal */
 #terminal-action-bar {
-    -fx-background-color: #0d0d0d;
-    -fx-border-color: #1a1a1a;
     -fx-border-width: 1 0 0 0;
     -fx-padding: 8 16 8 16;
 }
 
 #btn-clear-logs {
     -fx-background-color: transparent;
-    -fx-text-fill: #505050;
-    -fx-border-color: transparent;
+    -fx-text-fill: #8b92a5;
     -fx-font-size: 11px;
     -fx-cursor: hand;
     -fx-padding: 4 8 4 8;
@@ -368,11 +531,10 @@
 
 #btn-save-log {
     -fx-background-color: transparent;
-    -fx-text-fill: #a0a0a0;
-    -fx-border-color: #333333;
+    -fx-text-fill: #aeb4c0;
+    -fx-border-color: #3f424e;
     -fx-border-width: 1;
-    -fx-border-radius: 2;
-    -fx-background-radius: 2;
+    -fx-border-radius: 4;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-cursor: hand;
@@ -385,42 +547,42 @@
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   SEPARATOR
+   SCROLL BAR GLOBAL (Bien Visible)
    ────────────────────────────────────────────────────────────────────────── */
-.separator {
-    -fx-background-color: #1a1a1a;
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
 }
 
-.separator .line {
-    -fx-border-color: #1a1a1a;
-    -fx-border-width: 1 0 0 0;
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   SCROLL BAR GLOBAL (panels)
-   ────────────────────────────────────────────────────────────────────────── */
-.scroll-bar {
-    -fx-background-color: #0a0a0a;
+.scroll-bar:vertical, .scroll-bar:horizontal {
+    -fx-background-color: rgba(0, 0, 0, 0.2);
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 14px;
 }
 
 .scroll-bar .thumb {
-    -fx-background-color: #333333;
-    -fx-background-radius: 0;
+    -fx-background-color: #6a7082;
+    -fx-background-radius: 6;
 }
 
-.scroll-bar .thumb:hover {
-    -fx-background-color: #555555;
+.scroll-bar .thumb:hover, .scroll-bar .thumb:pressed {
+    -fx-background-color: #8b92a5;
 }
 
 .scroll-bar .increment-button,
 .scroll-bar .decrement-button {
-    -fx-background-color: #0a0a0a;
-    -fx-padding: 2;
+    -fx-background-color: transparent;
+    -fx-padding: 0;
 }
 
 .scroll-bar .increment-arrow,
 .scroll-bar .decrement-arrow {
-    -fx-background-color: #333333;
     -fx-shape: " ";
     -fx-padding: 0;
 }

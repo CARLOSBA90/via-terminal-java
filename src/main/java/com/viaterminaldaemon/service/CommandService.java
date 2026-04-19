@@ -11,20 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 /**
- * Orquestador asincrónico de la ejecución de {@link TaskConfig}.
- *
- * <h3>Responsabilidades</h3>
- * <ul>
- *   <li>Crea {@link Task Tasks} de JavaFX que corren en background.</li>
- *   <li>Dispara callbacks de log ({@code onLog}) y de estado ({@code onStateChange})
- *       via el {@code uiDispatcher} inyectado (por defecto: {@link Platform#runLater}).</li>
- *   <li>Gestiona el ciclo de vida del proceso activo para que {@code executeStop}
- *       pueda interrumpirlo de forma segura.</li>
- * </ul>
- *
- * <h3>Testabilidad</h3>
- * El {@code uiDispatcher} es inyectable: en producción se usa {@code Platform::runLater},
- * en tests se pasa {@code Runnable::run} para ejecución síncrona sin toolkit JavaFX.
+ * Orquestador asincrónico para la ejecución de comandos del sistema.
  */
 public class CommandService {
 
@@ -39,32 +26,16 @@ public class CommandService {
     /** Referencia al Process activo para poder llamar destroy() desde executeStop. */
     private volatile Process activeProcess = null;
 
-    // -------------------------------------------------------------------------
-    // Constructores
-    // -------------------------------------------------------------------------
+    // ── Constructores ──
 
-    /**
-     * Constructor de producción — usa {@link Platform#runLater} como dispatcher.
-     *
-     * @param executor      Instancia de {@link ProcessExecutor}.
-     * @param onLog         Callback de bitácora por cada línea de output.
-     * @param onStateChange Callback de estado con el nuevo {@link AppState}.
-     */
+    /** Constructor default para JavaFX. */
     public CommandService(ProcessExecutor executor,
                           Consumer<String> onLog,
                           Consumer<AppState> onStateChange) {
         this(executor, onLog, onStateChange, Platform::runLater);
     }
 
-    /**
-     * Constructor inyectable (tests) — permite reemplazar el dispatcher de UI.
-     *
-     * @param executor       Instancia de {@link ProcessExecutor}.
-     * @param onLog          Callback de bitácora.
-     * @param onStateChange  Callback de estado.
-     * @param uiDispatcher   Dispatcher de UI: {@code Platform::runLater} en prod,
-     *                       {@code Runnable::run} en tests síncronos.
-     */
+    /** Constructor interno/pruebas. */
     public CommandService(ProcessExecutor executor,
                           Consumer<String> onLog,
                           Consumer<AppState> onStateChange,
@@ -75,18 +46,9 @@ public class CommandService {
         this.uiDispatcher = uiDispatcher;
     }
 
-    // -------------------------------------------------------------------------
-    // T-021a — executePlay
-    // -------------------------------------------------------------------------
+    // ── Handlers ejecución ──
 
-    /**
-     * Lanza en background la ejecución secuencial de los comandos {@code play} de la tarea.
-     *
-     * <p>Si algún comando termina con exit code distinto de 0, la cadena se detiene
-     * y el estado pasa a {@link AppState#ERROR}.
-     *
-     * @param task La configuración de tarea a ejecutar.
-     */
+    /** Dispara los command entries serialmente usando multithreading de javafx. */
     public void executePlay(TaskConfig task) {
         Task<Void> bgTask = new Task<>() {
             @Override
@@ -127,21 +89,9 @@ public class CommandService {
         thread.start();
     }
 
-    // -------------------------------------------------------------------------
-    // T-021b — executeStop
-    // -------------------------------------------------------------------------
 
-    /**
-     * Detiene la ejecución activa.
-     *
-     * <ol>
-     *   <li>Si hay un proceso vivo → llama {@code destroy()} de forma nativa.</li>
-     *   <li>Si hay un {@link Task} activo → lo cancela para cortar el bucle de iteración.</li>
-     *   <li>Ejecuta los comandos {@code stop} de la tarea en un nuevo hilo background.</li>
-     * </ol>
-     *
-     * @param task La configuración de tarea (para obtener los comandos stop).
-     */
+
+    /** Frena la ejecución si está viva, y corre comandos stop(). */
     public void executeStop(TaskConfig task) {
         Task<Void> current = activeTask.getAndSet(null);
 
@@ -185,9 +135,7 @@ public class CommandService {
         thread.start();
     }
 
-    // -------------------------------------------------------------------------
-    // T-021c — Helpers de callback (via uiDispatcher)
-    // -------------------------------------------------------------------------
+    // ── Callbacks ──
 
     /** Despacha un mensaje de log al hilo de UI de forma segura. */
     private void notifyLog(String message) {

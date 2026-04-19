@@ -14,15 +14,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Servicio local responsable de leer y parsear {@code commands.json}.
- *
- * <p>Ciclo de vida de {@link #load()}:
- * <ol>
- *   <li>Busca {@code commands.json} en el directorio de ejecución actual.</li>
- *   <li>Si no existe, lo autogenera con un ejemplo funcional y lanza una señal informativa.</li>
- *   <li>Si existe pero está malformado, lanza {@link InvalidConfigException}.</li>
- *   <li>En caso de éxito, retorna el {@link CommandConfig} parseado.</li>
- * </ol>
+ * Servicio encargado de gestionar el archivo commands.json.
  */
 public class ConfigService {
 
@@ -31,28 +23,18 @@ public class ConfigService {
     private final Path configPath;
     private final ObjectMapper mapper;
 
-    /** Constructor por defecto: busca {@code commands.json} en el directorio de trabajo actual. */
+    /** Constructor por defecto (directorio actual). */
     public ConfigService() {
         this(Path.of(System.getProperty("user.dir"), CONFIG_FILE_NAME));
     }
 
-    /**
-     * Constructor inyectable (usado en tests para apuntar a rutas temporales).
-     *
-     * @param configPath Ruta absoluta al archivo de configuración.
-     */
+    /** Constructor parametrizado para inyección. */
     public ConfigService(Path configPath) {
         this.configPath = configPath;
         this.mapper = new ObjectMapper();
     }
 
-    /**
-     * Carga la configuración desde disco.
-     *
-     * @return {@link CommandConfig} parseado y listo para usar.
-     * @throws InvalidConfigException si el archivo existe pero el JSON está malformado.
-     * @throws IOException            si ocurre un error inesperado de I/O al leer/escribir el archivo.
-     */
+    /** Carga o inicializa el objeto json de configuracion. */
     public CommandConfig load() throws IOException {
         if (!Files.exists(configPath)) {
             writeDefaultConfig();
@@ -66,14 +48,18 @@ public class ConfigService {
         }
     }
 
+    /** Sobreescribe commands.json con las ultimas actualizaciones. */
+    public void save(CommandConfig config) throws IOException {
+        Files.createDirectories(configPath.getParent());
+        mapper.writerWithDefaultPrettyPrinter().writeValue(configPath.toFile(), config);
+        System.out.printf("[ConfigService] Configuración guardada en: %s%n", configPath);
+    }
+
     // -------------------------------------------------------------------------
     // Helpers privados
     // -------------------------------------------------------------------------
 
-    /**
-     * Genera un {@code commands.json} de ejemplo con estructura válida en el path configurado.
-     * Sirve como plantilla para que el usuario sepa cómo estructurar sus propios comandos.
-     */
+    /** Crea el json por defecto vacio/ejemplo. */
     private void writeDefaultConfig() throws IOException {
         CommandConfig defaultConfig = buildDefaultConfig();
         Files.createDirectories(configPath.getParent());

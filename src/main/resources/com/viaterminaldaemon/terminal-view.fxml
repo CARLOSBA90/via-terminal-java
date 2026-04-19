@@ -22,13 +22,13 @@
             id="modal-terminal"
             stylesheets="@css/main.css"
             prefWidth="720" prefHeight="480"
-            style="-fx-background-color: #0a0a0a; -fx-border-color: #1a1a1a; -fx-border-width: 1;">
+            style="-fx-background-color: #25262c; -fx-border-color: #3f424e; -fx-border-width: 1;">
 
     <!-- ══════════════════════════════════════════════════════════════════
          TOP — Barra de título del modal
          ══════════════════════════════════════════════════════════════════ -->
     <top>
-        <HBox id="terminal-title-bar" alignment="CENTER_LEFT" spacing="12">
+        <HBox fx:id="titleBar" id="terminal-title-bar" alignment="CENTER_LEFT" spacing="12">
             <!-- Dot indicador de estado -->
             <Label fx:id="lblTerminalStateDot" id="terminal-state-dot" text="■" />
             <!-- Nombre de la tarea -->
@@ -54,7 +54,15 @@
          BOTTOM — Barra de acciones del modal
          ══════════════════════════════════════════════════════════════════ -->
     <bottom>
-        <HBox id="terminal-action-bar" alignment="CENTER_RIGHT" spacing="8">
+        <HBox id="terminal-action-bar" alignment="CENTER_RIGHT" spacing="12">
+            <!-- T-080: Botón STOP dentro del modal (estilo destructivo) -->
+            <Button fx:id="btnStopTerminal" text="■  STOP"
+                    styleClass="btn-stop"
+                    onAction="#onStopTerminalClicked"
+                    visible="false" managed="false"/>
+                    
+            <Region HBox.hgrow="ALWAYS" />
+            
             <Button fx:id="btnClearLogs" id="btn-clear-logs" text="LIMPIAR"
                     onAction="#onClearLogsClicked" />
             <Button fx:id="btnSaveLog" id="btn-save-log" text="💾  GUARDAR"

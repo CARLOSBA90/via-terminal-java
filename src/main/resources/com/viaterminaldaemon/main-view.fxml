@@ -20,13 +20,22 @@
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.viaterminaldaemon.controller.MainController"
             stylesheets="@css/main.css"
-            style="-fx-background-color: #000000;">
+            style="-fx-background-color: #25262c;">
 
     <!-- ══════════════════════════════════════════════════════════════════
-         TOP — Config Bar: working directory
+         TOP — Custom Title Bar & Config Bar
          ══════════════════════════════════════════════════════════════════ -->
     <top>
-        <HBox id="config-bar" alignment="CENTER_LEFT" spacing="12">
+        <VBox>
+            <!-- Barra de Título Customizada para Theme Oscuro -->
+            <HBox id="main-title-bar" fx:id="titleBar" alignment="CENTER_LEFT">
+                <Label text="VIA TERMINAL" styleClass="title-text" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Button id="btn-win-min" text="—" onAction="#onMinimizeWindow" />
+                <Button id="btn-win-close" text="✕" onAction="#onCloseWindow" />
+            </HBox>
+            
+            <HBox id="config-bar" alignment="CENTER_LEFT" spacing="12">
             <!-- Ícono carpeta -->
             <Label text="📁" style="-fx-text-fill: #505050; -fx-font-size: 16;" />
             <!-- Path del directorio de trabajo -->
@@ -36,31 +45,43 @@
             <!-- Botón para cambiar directorio -->
             <Button fx:id="btnChangeDir" id="btn-change-dir" text="CAMBIAR"
                     onAction="#onChangeDirClicked" />
-        </HBox>
+            </HBox>
+        </VBox>
     </top>
 
     <!-- ══════════════════════════════════════════════════════════════════
          CENTER — Dynamic tasks area
          ══════════════════════════════════════════════════════════════════ -->
     <center>
-        <VBox style="-fx-background-color: #000000;">
+        <VBox style="-fx-background-color: #25262c; -fx-padding: 16;">
+            <!-- Sub frame amigable y scrollable -->
+            <BorderPane style="-fx-background-color: #2f3139; -fx-background-radius: 8; -fx-border-color: #3f424e; -fx-border-radius: 8;" VBox.vgrow="ALWAYS">
+                <top>
+                    <VBox>
+                        <!-- ── Encabezado sección ── -->
+                        <HBox id="section-header" alignment="CENTER_LEFT" style="-fx-padding: 16 20 12 20; -fx-background-color: transparent;">
+                            <Label id="lbl-section-title" text="TAREAS" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="lblTaskCount" id="lbl-task-count" text="0 / 10" />
+                            <!-- T-071: Botón nueva tarea -->
+                            <Button id="btn-new-task" text="+ NUEVA TAREA"
+                                    onAction="#onNewTaskClicked"
+                                    style="-fx-padding: 4 12 4 12;" />
+                        </HBox>
 
-            <!-- ── Encabezado sección ── -->
-            <HBox id="section-header" alignment="CENTER_LEFT" style="-fx-padding: 20 24 12 24;">
-                <Label id="lbl-section-title" text="TAREAS" />
-                <Region HBox.hgrow="ALWAYS" />
-                <Label fx:id="lblTaskCount" id="lbl-task-count" text="0 tareas" />
-            </HBox>
-
-            <!-- ── Separador ── -->
-            <Separator style="-fx-background-color: #1a1a1a;" />
-
-            <!-- ── Contenedor dinámico de filas de tarea ──
-                 MainController inyectará HBox rows aquí via tasks-container.getChildren().add() -->
-            <VBox fx:id="tasksContainer" id="tasks-container" spacing="1" VBox.vgrow="ALWAYS">
-                <!-- Filas generadas dinámicamente desde MainController -->
-            </VBox>
-
+                        <!-- ── Separador ── -->
+                        <Separator style="-fx-background-color: #3f424e;" />
+                    </VBox>
+                </top>
+                <center>
+                    <!-- ScrollPane to handle many rows dynamically -->
+                    <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;">
+                        <VBox fx:id="tasksContainer" id="tasks-container" spacing="0" style="-fx-background-color: transparent; -fx-padding: 0 0 16 0;">
+                            <!-- Filas generadas dinámicamente desde MainController -->
+                        </VBox>
+                    </ScrollPane>
+                </center>
+            </BorderPane>
         </VBox>
     </center>
 
