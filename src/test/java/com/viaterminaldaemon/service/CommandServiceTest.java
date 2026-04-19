@@ -57,7 +57,7 @@ class CommandServiceTest {
     private ProcessExecutor fakeExecutor(int exitCode) {
         return new ProcessExecutor() {
             @Override
-            public int execute(CommandEntry entry, Consumer<String> onOutput) {
+            public int execute(CommandEntry entry, Consumer<String> onOutput, java.util.function.Consumer<Process> onProcessStart) {
                 onOutput.accept("output simulado de: " + entry.command());
                 return exitCode;
             }
@@ -120,7 +120,7 @@ class CommandServiceTest {
             private int callCount = 0;
 
             @Override
-            public int execute(CommandEntry entry, Consumer<String> onOutput) {
+            public int execute(CommandEntry entry, Consumer<String> onOutput, java.util.function.Consumer<Process> onProcessStart) {
                 executedCommands.add(entry.command());
                 return (callCount++ == 0) ? 1 : 0; // primer llamado falla
             }
@@ -168,7 +168,7 @@ class CommandServiceTest {
 
         ProcessExecutor trackingExecutor = new ProcessExecutor() {
             @Override
-            public int execute(CommandEntry entry, Consumer<String> onOutput) {
+            public int execute(CommandEntry entry, Consumer<String> onOutput, java.util.function.Consumer<Process> onProcessStart) {
                 executedCommands.add(entry.command());
                 return 0;
             }

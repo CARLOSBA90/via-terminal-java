@@ -46,7 +46,7 @@ public class ProcessExecutor {
      * @throws IOException          Si el proceso no pudo iniciarse.
      * @throws InterruptedException Si el hilo actual es interrumpido.
      */
-    public int execute(CommandEntry entry, Consumer<String> onOutput)
+    public int execute(CommandEntry entry, Consumer<String> onOutput, Consumer<Process> onProcessStart)
             throws IOException, InterruptedException {
 
         List<String> command = buildCommand(entry.command());
@@ -55,6 +55,9 @@ public class ProcessExecutor {
         pb.environment().put("TERM", "dumb"); // evita secuencias ANSI que rompan el log
 
         Process process = pb.start();
+        if (onProcessStart != null) {
+            onProcessStart.accept(process);
+        }
 
         Thread stdoutThread = streamOutput(
                 new BufferedReader(new InputStreamReader(process.getInputStream())),

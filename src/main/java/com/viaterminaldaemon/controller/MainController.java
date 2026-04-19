@@ -11,6 +11,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -22,26 +23,32 @@ import javafx.stage.Window;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * MainController — Controlador del layout principal {@code main-view.fxml}.
  *
- * <h3>Sprint 4 — Integración completa</h3>
+ * <h3>Sprint 4 + Sprint 5 — Integración completa + Polish</h3>
  * <ul>
  *   <li>Carga {@code commands.json} vía {@link ConfigService} en {@code initialize()}.</li>
  *   <li>Genera dinámicamente filas de tarea en {@code tasksContainer} vía {@link #renderTasks}.</li>
  *   <li>Orquesta PLAY/STOP por tarea con {@link CommandService} (una instancia por tarea).</li>
  *   <li>Abre el modal {@code terminal-view.fxml} con los logs aislados de cada tarea.</li>
  *   <li>Guarda logs via {@link LogExporter} (NIO, fichero con timestamp).</li>
+ *   <li>T-051: Prefija cada línea de log con {@code [HH:mm:ss]}.</li>
+ *   <li>GAP-2 fix: flag global {@code isAnyRunning} bloquea todos los PLAYs cuando hay una tarea activa.</li>
+ *   <li>T-053: Alert descriptivo de JavaFX si {@code commands.json} está malformado.</li>
  * </ul>
  *
  * <h3>Aislamiento de logs (T-042a)</h3>
  * Cada tarea mantiene su propia {@code List<String>} en memoria. El {@link CommandService}
- * de esa tarea escribe en ella. Si el modal de esa tarea está abierto, también hace
+ * de esa tarea escribe en ella (con timestamp). Si el modal de esa tarea está abierto, también hace
  * {@code appendText} en tiempo real.
  */
 public class MainController {
@@ -62,8 +69,22 @@ public class MainController {
 
     // ── Estado interno ────────────────────────────────────────────────────
 
+    private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss");
+
     /** Config cargada desde commands.json. */
     private CommandConfig config;
+
+    /**
+     * Flag global: {@code true} si ALGUNA tarea está en estado RUNNING.
+     * Garantiza que solo 1 proceso corra a la vez — F-001 criterio 7.
+     */
+    private final AtomicBoolean isAnyRunning = new AtomicBoolean(false);
+
+    /** Lista de todos los botones PLAY renderizados, para bloqueo global. */
+    private final List<Button> allPlayButtons = new ArrayList<>();
+
+    /** Lista de todos los botones STOP renderizados, para bloqueo global. */
+    private final List<Button> allStopButtons = new ArrayList<>();
 
     /**
      * Mapa tarea.id → log buffer en memoria.
@@ -88,13 +109,15 @@ public class MainController {
     /**
      * Llamado automáticamente por FXMLLoader después de inyectar los campos {@code @FXML}.
      * Carga la config y renderiza todas las filas de tarea.
+     * T-053: si el JSON está malformado, muestra Alert descriptivo en lugar de mensaje en label.
      */
     @FXML
     public void initialize() {
         try {
             config = new ConfigService().load();
         } catch (IOException e) {
-            lblWorkingDir.setText("[ERROR CARGANDO CONFIG: " + e.getMessage() + "]");
+            showConfigErrorAlert(e.getMessage());
+            lblWorkingDir.setText("ERROR — ver alert");
             lblTaskCount.setText("0 / 10");
             return;
         }
@@ -108,16 +131,18 @@ public class MainController {
         renderTasks(config);
     }
 
-    // ── T-041a — renderTasks ──────────────────────────────────────────────
+    // ── T-041a + T-051: renderTasks con timestamps ────────────────────────
 
     /**
      * Recorre las tareas de la config (máx 10) y construye fila por fila en el
-     * {@code tasksContainer}: estado badge + nombre + botones PLAY / STOP / TERMINAL / GUARDAR LOG.
+     * {@code tasksContainer}: status badge + nombre + botones PLAY / STOP / TERMINAL / GUARDAR LOG.
      *
      * @param data El {@link CommandConfig} maestro cargado desde disco.
      */
     private void renderTasks(CommandConfig data) {
         tasksContainer.getChildren().clear();
+        allPlayButtons.clear();
+        allStopButtons.clear();
 
         List<TaskConfig> tasks = data.tasks();
         int limit = Math.min(tasks.size(), 10);
@@ -144,11 +169,13 @@ public class MainController {
             // ── Botón PLAY ────────────────────────────────────────────────
             Button playBtn = new Button("▶  PLAY");
             playBtn.getStyleClass().add("btn-play");
+            allPlayButtons.add(playBtn);
 
             // ── Botón STOP ────────────────────────────────────────────────
             Button stopBtn = new Button("■  STOP");
             stopBtn.getStyleClass().add("btn-stop");
-            stopBtn.setDisable(true); // Inicia deshabilitado (en IDLE no hay nada que detener)
+            stopBtn.setDisable(true); // Inicia deshabilitado (IDLE)
+            allStopButtons.add(stopBtn);
 
             // ── Botón TERMINAL (lupa de logs) ─────────────────────────────
             Button terminalBtn = new Button("👁");
@@ -182,11 +209,14 @@ public class MainController {
         }
     }
 
-    // ── T-041b — Event Handlers Ejecución ────────────────────────────────
+    // ── T-041b + T-051: buildService con timestamps ───────────────────────
 
     /**
      * Construye el {@link CommandService} de una tarea, conectando sus callbacks de
      * log y estado a la lista aislada en memoria y al badge de estado visual.
+     *
+     * <p>T-051: cada línea de log se prefija con el timestamp {@code [HH:mm:ss]}
+     * antes de almacenarla en el buffer y de enviarla al modal.
      */
     private CommandService buildService(TaskConfig task,
                                         Label statusBadge,
@@ -196,13 +226,16 @@ public class MainController {
         return new CommandService(
                 executor,
                 line -> {
+                    // T-051 — prefixar timestamp
+                    String timestamped = "[" + LocalTime.now().format(TIME_FMT) + "] " + line;
+
                     // T-042a — log va al buffer in-memory aislado de esta tarea
-                    logBuffers.get(task.id()).add(line);
+                    logBuffers.get(task.id()).add(timestamped);
 
                     // Si el modal de esta tarea está abierto, enviar en tiempo real
                     TerminalController tc = openTerminals.get(task.id());
                     if (tc != null) {
-                        Platform.runLater(() -> tc.appendLog(line));
+                        Platform.runLater(() -> tc.appendLog(timestamped));
                     }
                 },
                 state -> updateTaskState(state, statusBadge, playBtn, stopBtn, task)
@@ -222,7 +255,8 @@ public class MainController {
 
     /**
      * Abre (o re-enfoca) el modal {@code terminal-view.fxml} para la tarea indicada.
-     * Inyecta el historial de logs existente y registra el controller activo para streaming en vivo.
+     * Inyecta el historial de logs existente (ya con timestamps) y registra el controller
+     * activo para streaming en vivo.
      */
     private void wireTerminalButton(TaskConfig task, Button terminalBtn) {
         terminalBtn.setOnAction(e -> {
@@ -245,7 +279,7 @@ public class MainController {
                 // Configurar el modal con los datos de la tarea
                 tc.setTaskTitle(task.name());
 
-                // Inyectar historial de logs existente
+                // Inyectar historial de logs existente (con timestamps ya formateados)
                 List<String> buffer = logBuffers.get(task.id());
                 if (buffer != null) {
                     buffer.forEach(tc::appendLog);
@@ -253,9 +287,6 @@ public class MainController {
 
                 // Registrar controller como receptor de logs en vivo
                 openTerminals.put(task.id(), tc);
-
-                // Estado actual del badge (sincronizar dot del modal)
-                CommandService svc = services.get(task.id());
 
                 Stage modalStage = new Stage();
                 modalStage.setTitle("TERMINAL: " + task.name().toUpperCase());
@@ -281,7 +312,7 @@ public class MainController {
 
     /**
      * Persiste el log buffer de la tarea en un fichero {@code .txt} con timestamp
-     * usando {@link LogExporter} (NIO).
+     * usando {@link LogExporter} (NIO). Silencioso — sin FileChooser.
      */
     private void wireSaveLogButton(TaskConfig task, Button saveLogBtn) {
         saveLogBtn.setOnAction(e -> {
@@ -295,21 +326,22 @@ public class MainController {
         });
     }
 
-    // ── T-041d — updateTaskState ──────────────────────────────────────────
+    // ── T-041d + GAP-2: updateTaskState con bloqueo global ───────────────
 
     /**
      * Sincroniza el estado visual de una fila de tarea:
      * <ul>
      *   <li>Actualiza texto y clase CSS del status badge.</li>
-     *   <li>Deshabilita PLAY cuando corre; deshabilita STOP cuando está parado.</li>
+     *   <li>GAP-2 fix: en RUNNING deshabilita TODOS los PLAYs de todas las tareas (solo 1 proceso a la vez).</li>
+     *   <li>Al salir de RUNNING, rehabilita los PLAYs siempre que no quede otra tarea activa.</li>
      *   <li>Actualiza el dot del modal de terminal si está abierto.</li>
      * </ul>
      * Siempre se llama desde el FX Application Thread (garantizado por {@code uiDispatcher}).
      *
      * @param state       Nuevo estado de la tarea.
      * @param statusBadge Label del badge de estado en la fila.
-     * @param playBtn     Botón ▶ PLAY de la fila.
-     * @param stopBtn     Botón ■ STOP de la fila.
+     * @param playBtn     Botón ▶ PLAY de esa fila.
+     * @param stopBtn     Botón ■ STOP de esa fila.
      * @param task        La tarea (para actualizar el terminal abierto, si existe).
      */
     private void updateTaskState(AppState state, Label statusBadge,
@@ -324,32 +356,44 @@ public class MainController {
             case IDLE -> {
                 statusBadge.setText("◌  IDLE");
                 statusBadge.getStyleClass().add("status-badge-idle");
-                playBtn.setDisable(false);
+                // Liberar lock global solo si realmente se liberó (era RUNNING antes)
+                isAnyRunning.compareAndSet(true, false);
+                // Rehabilitar todos los PLAYs; los STOPs de tareas no-running se deshabilitan
+                setAllPlayButtonsDisabled(false);
                 stopBtn.setDisable(true);
                 updateTerminalDot(task.id(), "#505050");
             }
             case RUNNING -> {
                 statusBadge.setText("●  RUNNING");
                 statusBadge.getStyleClass().add("status-badge-running");
-                playBtn.setDisable(true);
+                // Adquirir lock global — deshabilitar todos los PLAYs (F-001 criterio 7 / GAP-2 fix)
+                isAnyRunning.set(true);
+                setAllPlayButtonsDisabled(true);
                 stopBtn.setDisable(false);
                 updateTerminalDot(task.id(), "#00b0ff");
             }
             case DONE -> {
                 statusBadge.setText("✓  DONE");
                 statusBadge.getStyleClass().add("status-badge-done");
-                playBtn.setDisable(false);
+                isAnyRunning.compareAndSet(true, false);
+                setAllPlayButtonsDisabled(false);
                 stopBtn.setDisable(true);
                 updateTerminalDot(task.id(), "#00e676");
             }
             case ERROR -> {
                 statusBadge.setText("✗  ERROR");
                 statusBadge.getStyleClass().add("status-badge-error");
-                playBtn.setDisable(false);
+                isAnyRunning.compareAndSet(true, false);
+                setAllPlayButtonsDisabled(false);
                 stopBtn.setDisable(true);
                 updateTerminalDot(task.id(), "#ff1744");
             }
         }
+    }
+
+    /** Establece el estado disabled en TODOS los botones PLAY de la UI (GAP-2 fix). */
+    private void setAllPlayButtonsDisabled(boolean disabled) {
+        allPlayButtons.forEach(btn -> btn.setDisable(disabled));
     }
 
     /** Actualiza el dot de color del modal de terminal si está abierto. */
@@ -358,6 +402,26 @@ public class MainController {
         if (tc != null) {
             tc.setStateDotColor(cssColor);
         }
+    }
+
+    // ── T-053: Alert descriptivo para config malformada ──────────────────
+
+    /**
+     * Muestra un {@link Alert} de error de JavaFX informando al usuario que
+     * {@code commands.json} está malformado o no se pudo leer.
+     *
+     * @param detail Mensaje de la excepción, incluido en el content text del alert.
+     */
+    private void showConfigErrorAlert(String detail) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error de Configuración");
+        alert.setHeaderText("No se pudo cargar commands.json");
+        alert.setContentText(
+                "El archivo de configuración contiene un error o no se puede leer.\n\n" +
+                "Detalle: " + detail + "\n\n" +
+                "Revisá la sintaxis JSON y reiniciá la aplicación."
+        );
+        alert.showAndWait();
     }
 
     // ── Handler del botón CAMBIAR directorio ──────────────────────────────

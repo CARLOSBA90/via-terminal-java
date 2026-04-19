@@ -98,7 +98,7 @@ public class CommandService {
                     if (isCancelled()) break;
 
                     notifyLog("⚙ " + entry.label() + " → " + entry.command());
-                    int exitCode = executor.execute(entry, line -> notifyLog("  " + line));
+                    int exitCode = executor.execute(entry, line -> notifyLog("  " + line), process -> activeProcess = process);
 
                     if (exitCode != 0) {
                         notifyLog("✗ Error (exit " + exitCode + "): " + entry.label());
@@ -150,8 +150,8 @@ public class CommandService {
         }
 
         if (activeProcess != null && activeProcess.isAlive()) {
-            activeProcess.destroy();
-            notifyLog("■ Proceso nativo interrumpido.");
+            activeProcess.destroyForcibly();
+            notifyLog("■ Proceso nativo interrumpido forzosamente.");
         }
 
         List<CommandEntry> stopCommands = task.stop();
@@ -166,7 +166,7 @@ public class CommandService {
                 notifyLog("■ Ejecutando comandos stop: " + task.name());
                 for (CommandEntry entry : stopCommands) {
                     notifyLog("⚙ " + entry.label() + " → " + entry.command());
-                    executor.execute(entry, line -> notifyLog("  " + line));
+                    executor.execute(entry, line -> notifyLog("  " + line), process -> activeProcess = process);
                 }
                 notifyLog("■ Stop completado: " + task.name());
                 notifyState(AppState.IDLE);
