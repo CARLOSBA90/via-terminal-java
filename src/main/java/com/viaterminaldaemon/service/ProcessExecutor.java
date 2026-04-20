@@ -61,10 +61,11 @@ public class ProcessExecutor {
 
     /** Prepara la cadena al formato interpretativo default del OS (cmd.exe / bash) */
     List<String> buildCommand(String rawCommand) {
+        String sanitizedCommand = rawCommand.trim().replaceAll("\\r\\n|\\n|\\r", " && ");
         if (isWindows) {
-            return List.of("cmd.exe", "/c", rawCommand);
+            return List.of("cmd.exe", "/c", sanitizedCommand);
         } else {
-            return List.of("bash", "-c", rawCommand);
+            return List.of("bash", "-c", sanitizedCommand);
         }
     }
 

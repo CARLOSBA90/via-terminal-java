@@ -58,9 +58,7 @@ public class MainController {
     /** Instancia retenida del ConfigService para poder llamar save() luego. */
     private ConfigService configService;
 
-    private final AtomicBoolean isAnyRunning = new AtomicBoolean(false);
-    private final List<Button> allPlayButtons = new ArrayList<>();
-    private final List<Button> allStopButtons = new ArrayList<>();
+    // Global lock references removed for T-092
     private final Map<String, List<String>> logBuffers = new HashMap<>(); // buffers de logs por id
     private final Map<String, CommandService> services = new HashMap<>(); // backend service por id
     private final Map<String, TerminalController> openTerminals = new HashMap<>(); // modal activo por id
@@ -114,8 +112,6 @@ public class MainController {
     /** Renderiza dinámicamente las filas de la interfaz principal basándose en la configuración. */
     private void renderTasks(CommandConfig data) {
         tasksContainer.getChildren().clear();
-        allPlayButtons.clear();
-        allStopButtons.clear();
         services.clear();
         logBuffers.clear();
         openTerminals.clear();
@@ -145,23 +141,16 @@ public class MainController {
             // ── Botón PLAY ────────────────────────────────────────────────
             Button playBtn = new Button("▶  PLAY");
             playBtn.getStyleClass().add("btn-play");
-            allPlayButtons.add(playBtn);
 
             // ── Botón STOP ────────────────────────────────────────────────
             Button stopBtn = new Button("■  STOP");
             stopBtn.getStyleClass().add("btn-stop");
             stopBtn.setDisable(true);
-            allStopButtons.add(stopBtn);
 
             // ── Botón TERMINAL (lupa de logs) ─────────────────────────────
             Button terminalBtn = new Button("👁");
             terminalBtn.getStyleClass().add("btn-icon");
             terminalBtn.setId("btn-terminal-" + task.id());
-
-            // ── Botón GUARDAR LOG ─────────────────────────────────────────
-            Button saveLogBtn = new Button("💾");
-            saveLogBtn.getStyleClass().add("btn-icon");
-            saveLogBtn.setId("btn-save-" + task.id());
 
             // ── T-070: Botón EDITAR ───────────────────────────────────────
             Button editBtn = new Button("⚙");
@@ -175,7 +164,7 @@ public class MainController {
 
             // Fila UI
             HBox row = new HBox(10, statusBadge, taskName, spacer,
-                    playBtn, stopBtn, terminalBtn, saveLogBtn, editBtn, deleteBtn);
+                    playBtn, stopBtn, terminalBtn, editBtn, deleteBtn);
             row.getStyleClass().add("task-row");
             row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
 
@@ -185,7 +174,6 @@ public class MainController {
 
             wirePlayStop(task, service, playBtn, stopBtn);
             wireTerminalButton(task, terminalBtn, stopBtn);
-            wireSaveLogButton(task, saveLogBtn);
 
             // T-070 — Handler del botón EDITAR
             editBtn.setOnAction(e -> openEditorModal(task, false));
@@ -232,7 +220,7 @@ public class MainController {
                               Button playBtn, Button stopBtn) {
         playBtn.setOnAction(e -> {
             // T-09x: Pequeño timeout antes de ejecutar la tarea real (UX)
-            setAllPlayButtonsDisabled(true);
+            playBtn.setDisable(true);
             playBtn.setText("⏳"); // Indicador visual temporal
             javafx.animation.PauseTransition delay = new javafx.animation.PauseTransition(javafx.util.Duration.millis(400));
             delay.setOnFinished(ev -> {
@@ -304,19 +292,6 @@ public class MainController {
         });
     }
 
-    /** Guarda los logs de la tarea seleccionada en un archivo de texto. */
-    private void wireSaveLogButton(TaskConfig task, Button saveLogBtn) {
-        saveLogBtn.setOnAction(e -> {
-            List<String> buffer = logBuffers.getOrDefault(task.id(), List.of());
-            try {
-                String path = LogExporter.export(task.id(), buffer);
-                System.out.printf("[MainController] Log guardado en: %s%n", path);
-            } catch (IOException ex) {
-                System.err.println("[MainController] Error al guardar log: " + ex.getMessage());
-            }
-        });
-    }
-
     /** Actualiza visualmente el estado, incluyendo bloqueo total de UI a nivel de fila y dot status de modal. */
     private void updateTaskState(AppState state, Label statusBadge,
                                   Button playBtn, Button stopBtn, TaskConfig task) {
@@ -330,41 +305,32 @@ public class MainController {
             case IDLE -> {
                 statusBadge.setText("◌  IDLE");
                 statusBadge.getStyleClass().add("status-badge-idle");
-                isAnyRunning.compareAndSet(true, false);
-                setAllPlayButtonsDisabled(false);
+                playBtn.setDisable(false);
                 stopBtn.setDisable(true);
                 updateTerminalDot(task.id(), "#505050", false);
             }
             case RUNNING -> {
                 statusBadge.setText("●  RUNNING");
                 statusBadge.getStyleClass().add("status-badge-running");
-                isAnyRunning.set(true);
-                setAllPlayButtonsDisabled(true);
+                playBtn.setDisable(true);
                 stopBtn.setDisable(false);
                 updateTerminalDot(task.id(), "#00b0ff", true);
             }
             case DONE -> {
                 statusBadge.setText("✓  DONE");
                 statusBadge.getStyleClass().add("status-badge-done");
-                isAnyRunning.compareAndSet(true, false);
-                setAllPlayButtonsDisabled(false);
+                playBtn.setDisable(false);
                 stopBtn.setDisable(true);
                 updateTerminalDot(task.id(), "#00ffcc", false); // T-060: Kali cyan
             }
             case ERROR -> {
                 statusBadge.setText("✗  ERROR");
                 statusBadge.getStyleClass().add("status-badge-error");
-                isAnyRunning.compareAndSet(true, false);
-                setAllPlayButtonsDisabled(false);
+                playBtn.setDisable(false);
                 stopBtn.setDisable(true);
                 updateTerminalDot(task.id(), "#ff2e55", false); // T-060: Kali red
             }
         }
-    }
-
-    /** Establece el estado disabled en TODOS los botones PLAY de la UI (GAP-2 fix). */
-    private void setAllPlayButtonsDisabled(boolean disabled) {
-        allPlayButtons.forEach(btn -> btn.setDisable(disabled));
     }
 
     /** Actualiza el dot de color del modal de terminal y visibilidad del STOP (T-082) si está abierto. */
@@ -439,7 +405,9 @@ public class MainController {
             editorStage.setTitle(isCreate ? "Nueva Tarea" : "Editar: " + task.name());
             editorStage.initModality(Modality.APPLICATION_MODAL);
             editorStage.setScene(new Scene(root));
-            editorStage.setResizable(false);
+            editorStage.setResizable(true);
+            editorStage.setMinHeight(600);
+            editorStage.setMinWidth(600);
             editor.setStage(editorStage);
             editorStage.showAndWait();
 

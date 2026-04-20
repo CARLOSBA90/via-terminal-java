@@ -18,12 +18,12 @@
     BOTTOM → Botones CANCELAR / GUARDAR
 -->
 <BorderPane xmlns="http://javafx.com/javafx/17"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.viaterminaldaemon.controller.CommandEditorController"
-            id="editor-modal"
-            stylesheets="@css/main.css"
-            prefWidth="600" prefHeight="560"
-            style="-fx-background-color: #25262c;">
+    xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="com.viaterminaldaemon.controller.CommandEditorController"
+    id="editor-modal"
+    stylesheets="@css/main.css"
+    prefWidth="600" prefHeight="650" minHeight="650"
+    style="-fx-background-color: #25262c;">
 
     <!-- ══════════════════════════════════════════════════════
          TOP — Título del editor
@@ -34,7 +34,7 @@
             <Label fx:id="lblEditorTitle" id="editor-title" text="NUEVA TAREA" />
             <Region HBox.hgrow="ALWAYS" />
             <Button fx:id="btnCloseEditor" id="btn-close-editor" text="✕"
-                    onAction="#onCancelClicked" />
+                onAction="#onCancelClicked" />
         </HBox>
     </top>
 
@@ -43,27 +43,29 @@
          ══════════════════════════════════════════════════════ -->
     <center>
         <ScrollPane fitToWidth="true" id="editor-scroll"
-                    style="-fx-background-color: transparent; -fx-background: transparent;">
+            style="-fx-background-color: transparent; -fx-background: transparent;">
             <VBox id="editor-form" spacing="20">
-                <padding><Insets top="24" right="24" bottom="24" left="24" /></padding>
+                <padding>
+                    <Insets top="24" right="24" bottom="24" left="24" />
+                </padding>
 
                 <HBox spacing="16">
                     <!-- ── ID de tarea ── -->
                     <VBox spacing="6" HBox.hgrow="ALWAYS" prefWidth="250">
                         <Label styleClass="editor-field-label" text="ID DE TAREA" />
                         <TextField fx:id="txtTaskId" id="txt-task-id"
-                                   styleClass="editor-field"
-                                   promptText="ej: build_backend" />
+                            styleClass="editor-field"
+                            promptText="ej: build_backend" />
                         <Label fx:id="lblIdHint" styleClass="editor-field-hint"
-                               text="Solo letras, números y _. No editable después." />
+                            text="Solo letras, números y _. No editable después." />
                     </VBox>
 
                     <!-- ── Nombre visible ── -->
                     <VBox spacing="6" HBox.hgrow="ALWAYS" prefWidth="250">
                         <Label styleClass="editor-field-label" text="NOMBRE VISIBLE" />
                         <TextField fx:id="txtTaskName" id="txt-task-name"
-                                   styleClass="editor-field"
-                                   promptText="ej: Build Backend" />
+                            styleClass="editor-field"
+                            promptText="ej: Build Backend" />
                     </VBox>
                 </HBox>
 
@@ -76,7 +78,7 @@
                         <Label styleClass="editor-section-label" text="▶  COMANDOS PLAY" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="btnAddPlay" styleClass="btn-add-cmd"
-                                text="+ AÑADIR" onAction="#onAddPlayCommand" />
+                            text="+ AÑADIR" onAction="#onAddPlayCommand" />
                     </HBox>
                     <VBox fx:id="playCommandsBox" id="play-commands-box" spacing="8">
                         <!-- Filas de comandos play inyectadas dinámicamente -->
@@ -92,7 +94,7 @@
                         <Label styleClass="editor-section-label" text="■  COMANDOS STOP" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="btnAddStop" styleClass="btn-add-cmd"
-                                text="+ AÑADIR" onAction="#onAddStopCommand" />
+                            text="+ AÑADIR" onAction="#onAddStopCommand" />
                     </HBox>
                     <VBox fx:id="stopCommandsBox" id="stop-commands-box" spacing="8">
                         <!-- Filas de comandos stop inyectadas dinámicamente -->
@@ -109,9 +111,9 @@
     <bottom>
         <HBox id="editor-action-bar" alignment="CENTER_RIGHT" spacing="10">
             <Button fx:id="btnCancel" id="btn-editor-cancel" text="CANCELAR"
-                    onAction="#onCancelClicked" />
+                onAction="#onCancelClicked" />
             <Button fx:id="btnSave" id="btn-editor-save" text="💾  GUARDAR"
-                    onAction="#onSaveClicked" />
+                onAction="#onSaveClicked" />
         </HBox>
     </bottom>
 
