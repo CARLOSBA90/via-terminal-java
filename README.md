@@ -1,6 +1,6 @@
 # ViaTerminal
 
-**ViaTerminal** es un dashboard gráfico de escritorio, diseñado en **JavaFX 17**, que sirve como gestor centralizado para automatizar y administrar secuencias de comandos de shell repetitivas. Olvidate de abrir múltiples ventanas de terminal o mantener complejos scripts Bash/CMD: ViaTerminal empaqueta tus flujos de trabajo en una interfaz atractiva (con estética "Kali Linux") y aísla los logs de cada proceso en tiempo real.
+**ViaTerminal** es un dashboard gráfico de escritorio, diseñado en **JavaFX y Java 17**, que sirve como gestor centralizado para automatizar y administrar secuencias de comandos de shell repetitivas. Olvidate de abrir múltiples ventanas de terminal o mantener complejos scripts Bash/CMD: ViaTerminal empaqueta tus flujos de trabajo en una interfaz atractiva y aísla los logs de cada proceso en tiempo real.
 
 ![ViaTerminal](https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=java&logoColor=white) 
 ![JavaFX](https://img.shields.io/badge/JavaFX-17-007396?style=flat-square) 
